@@ -1,1 +1,559 @@
-123
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>James — 那盞燈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --gold: #c9a84c;
+    --amber: #e8c97a;
+    --dim: #7a6e5f;
+    --light-dim: #b5a99a;
+    --glow: rgba(201, 168, 76, 0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Noto Serif TC', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(201,168,76,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 40% at 50% 55%, rgba(201,168,76,0.05) 0%, transparent 60%);
+  }
+
+  /* Candle flame SVG animation */
+  .flame-wrap {
+    position: relative;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 1.2s ease both;
+  }
+  .flame-wrap svg { display: block; }
+
+  @keyframes flicker {
+    0%,100% { transform: scaleX(1) scaleY(1) rotate(-1deg); opacity: 1; }
+    25% { transform: scaleX(0.95) scaleY(1.04) rotate(1.5deg); opacity: 0.95; }
+    50% { transform: scaleX(1.04) scaleY(0.97) rotate(-0.5deg); opacity: 1; }
+    75% { transform: scaleX(0.97) scaleY(1.03) rotate(1deg); opacity: 0.92; }
+  }
+  .flame { animation: flicker 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.4; r: 28; }
+    50% { opacity: 0.7; r: 34; }
+  }
+  .flame-glow { animation: glowPulse 2.4s ease-in-out infinite; }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    animation: fadeUp 1s 0.3s both;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 12vw, 8rem);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    color: var(--paper);
+    animation: fadeUp 1s 0.5s both;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--light-dim);
+    margin-top: 1.2rem;
+    letter-spacing: 0.05em;
+    animation: fadeUp 1s 0.7s both;
+  }
+
+  .hero-divider {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 2.5rem auto 0;
+    animation: fadeUp 1s 0.9s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 6rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(201,168,76,0.3), transparent);
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.8rem;
+    color: var(--paper);
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .body-text {
+    font-size: 1rem;
+    line-height: 2;
+    color: var(--light-dim);
+    font-weight: 300;
+  }
+  .body-text + .body-text { margin-top: 1.2rem; }
+
+  /* ── TRAITS GRID ── */
+  .traits {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  @media (max-width: 520px) { .traits { grid-template-columns: 1fr; } }
+
+  .trait-card {
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 1.8rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s, transform 0.4s;
+  }
+  .trait-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 30%, rgba(201,168,76,0.06), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .trait-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-3px); }
+  .trait-card:hover::before { opacity: 1; }
+
+  .trait-icon { font-size: 1.4rem; margin-bottom: 0.8rem; }
+  .trait-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+  .trait-desc { font-size: 0.85rem; line-height: 1.7; color: var(--dim); }
+
+  /* ── HOBBIES ── */
+  .hobbies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+  .hobby-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid rgba(201,168,76,0.25);
+    color: var(--light-dim);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .hobby-tag::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 0; height: 100%;
+    background: rgba(201,168,76,0.08);
+    transition: width 0.3s;
+  }
+  .hobby-tag:hover { color: var(--amber); border-color: var(--gold); }
+  .hobby-tag:hover::before { width: 100%; }
+
+  /* ── QUOTE / MISSION ── */
+  #mission {
+    position: relative;
+    padding: 8rem 2rem;
+    overflow: hidden;
+  }
+  #mission::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, rgba(201,168,76,0.06), transparent 70%);
+  }
+  .mission-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    position: relative;
+    text-align: center;
+  }
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 6rem;
+    line-height: 0.6;
+    color: rgba(201,168,76,0.2);
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+  .mission-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--paper);
+    letter-spacing: 0.02em;
+  }
+  .mission-text em { font-style: italic; color: var(--amber); }
+  .mission-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    margin-top: 2rem;
+    text-transform: uppercase;
+  }
+
+  /* ── LIGHT PATH ── */
+  .light-path {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 3rem;
+    position: relative;
+  }
+  .light-path::before {
+    content: '';
+    position: absolute;
+    left: 11px; top: 12px;
+    width: 1px;
+    height: calc(100% - 24px);
+    background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+  .path-step {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0 0 2.5rem 0;
+    align-items: flex-start;
+  }
+  .path-dot {
+    width: 23px; height: 23px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    color: var(--gold);
+    background: var(--ink);
+    margin-top: 2px;
+  }
+  .path-content {}
+  .path-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    color: var(--amber);
+    margin-bottom: 0.3rem;
+  }
+  .path-desc { font-size: 0.88rem; line-height: 1.8; color: var(--dim); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem 6rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+  .footer-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--paper);
+    margin-bottom: 0.5rem;
+  }
+  .footer-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--dim);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* Horizontal rule */
+  .hr { width: 100%; height: 1px; background: rgba(201,168,76,0.08); margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <div class="flame-wrap">
+    <svg width="60" height="90" viewBox="0 0 60 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="flameGrad" cx="50%" cy="80%" r="50%">
+          <stop offset="0%" stop-color="#fff7d6"/>
+          <stop offset="40%" stop-color="#f0b429"/>
+          <stop offset="100%" stop-color="#c9521a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="innerFlame" cx="50%" cy="85%" r="40%">
+          <stop offset="0%" stop-color="#fffde0"/>
+          <stop offset="100%" stop-color="#f0b429" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <!-- Glow -->
+      <circle class="flame-glow" cx="30" cy="72" r="28" fill="rgba(201,168,76,0.18)" filter="url(#blur)"/>
+      <!-- Flame body -->
+      <g class="flame">
+        <path d="M30 8 C18 25 10 40 14 58 C17 70 30 78 30 78 C30 78 43 70 46 58 C50 40 42 25 30 8Z" fill="url(#flameGrad)"/>
+        <path d="M30 30 C24 40 22 52 25 62 C27 68 30 72 30 72 C30 72 33 68 35 62 C38 52 36 40 30 30Z" fill="url(#innerFlame)"/>
+      </g>
+      <!-- Candle -->
+      <rect x="22" y="76" width="16" height="12" rx="1" fill="#3a3020"/>
+      <rect x="23" y="77" width="14" height="2" rx="0.5" fill="rgba(255,255,255,0.06)"/>
+    </svg>
+  </div>
+
+  <p class="hero-eyebrow">關於我</p>
+  <h1 class="hero-name">James</h1>
+  <p class="hero-tagline">在黑暗中，點燃你前行的那盞燈</p>
+  <div class="hero-divider"></div>
+</section>
+
+<div class="hr"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label reveal">關於 James</p>
+  <h2 class="section-title reveal reveal-delay-1">熱愛生命，<em>也熱愛人</em></h2>
+  <p class="body-text reveal reveal-delay-2">
+    我叫 James，一個相信「團隊的力量來自每個個體被看見」的人。我喜歡唱歌、游泳、打羽球，但更喜歡的，是在這些事情裡遇見的那些人。
+  </p>
+  <p class="body-text reveal reveal-delay-3">
+    在工作中，我會主動走向那些還不熟悉環境的夥伴，不是因為職責，而是因為我知道那種「剛到一個地方、不知道自己屬不屬於這裡」的感受有多孤獨。
+  </p>
+
+  <div class="traits">
+    <div class="trait-card reveal">
+      <div class="trait-icon">👁️</div>
+      <div class="trait-name">觀察力</div>
+      <div class="trait-desc">能感受到別人還沒說出口的需要，在開口之前就已經靠近。</div>
+    </div>
+    <div class="trait-card reveal reveal-delay-1">
+      <div class="trait-icon">🌱</div>
+      <div class="trait-name">樂於付出</div>
+      <div class="trait-desc">幫助別人對我來說不是義務，而是一種本能，一種讓自己也感到有意義的方式。</div>
+    </div>
+    <div class="trait-card reveal reveal-delay-2">
+      <div class="trait-icon">🔗</div>
+      <div class="trait-name">連結者</div>
+      <div class="trait-desc">擅長把人與人之間的距離縮短，讓一個群體變成一個真正的團隊。</div>
+    </div>
+    <div class="trait-card reveal reveal-delay-3">
+      <div class="trait-icon">💆</div>
+      <div class="trait-name">懂得平衡</div>
+      <div class="trait-desc">知道在流汗中尋找心靈的出口，把運動變成一種不需要語言的治癒。</div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- HOBBIES -->
+<section id="hobbies">
+  <p class="section-label reveal">興趣與生活</p>
+  <h2 class="section-title reveal reveal-delay-1">流汗，<em>也流動靈魂</em></h2>
+  <p class="body-text reveal reveal-delay-2">
+    運動對我來說從不只是健身。在游泳池裡、在球場上、在一首歌裡，我找到了一種很純粹的自由——你不需要解釋自己，只需要當下全部投入。而當整個團隊一起汗流浹背地笑著，那種感覺是什麼語言都說不清楚的。
+  </p>
+  <div class="hobbies reveal reveal-delay-3">
+    <span class="hobby-tag">🎵 唱歌</span>
+    <span class="hobby-tag">🏊 游泳</span>
+    <span class="hobby-tag">🏸 羽球</span>
+    <span class="hobby-tag">🤝 結交新朋友</span>
+    <span class="hobby-tag">💬 傾聽</span>
+    <span class="hobby-tag">🌱 陪伴成長</span>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- MISSION QUOTE -->
+<section id="mission">
+  <div class="mission-inner">
+    <span class="quote-mark reveal">"</span>
+    <p class="mission-text reveal reveal-delay-1">
+      每個人都有走進黑暗的時刻，<br>
+      但能走出來的人很少——<br>
+      不是因為他們不夠強，<br>
+      而是因為他們<em>忘記了自己是誰</em>。
+    </p>
+    <p class="mission-sub reveal reveal-delay-2">— James 的信念</p>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- LIGHT PATH -->
+<section id="vision">
+  <p class="section-label reveal">我想給的</p>
+  <h2 class="section-title reveal reveal-delay-1">不只是傾聽，<em>而是方向</em></h2>
+  <p class="body-text reveal reveal-delay-2">
+    傾聽能讓人紓壓，卻不能告訴他「你值得被在乎」。人在低潮時最深的痛，往往不是問題本身，而是那種徹底的孤獨感——覺得這個世界沒有一個人真正懂自己。
+  </p>
+  <p class="body-text reveal reveal-delay-3">
+    我想給的，是一盞燈。不是替你走這條路，而是讓你重新看見自己的輪廓，記起你是誰，你有什麼，你能往哪裡去。
+  </p>
+
+  <div class="light-path">
+    <div class="path-step reveal">
+      <div class="path-dot">01</div>
+      <div class="path-content">
+        <div class="path-title">真正的靠近</div>
+        <div class="path-desc">不是等你開口，而是在你還沒說話之前，我已經看見你了。</div>
+      </div>
+    </div>
+    <div class="path-step reveal reveal-delay-1">
+      <div class="path-dot">02</div>
+      <div class="path-content">
+        <div class="path-title">讓你認識自己</div>
+        <div class="path-desc">低潮不是你變弱了，是你暫時忘記了自己的力量。我想幫你找回它。</div>
+      </div>
+    </div>
+    <div class="path-step reveal reveal-delay-2">
+      <div class="path-dot">03</div>
+      <div class="path-content">
+        <div class="path-title">一起走，不是替你走</div>
+        <div class="path-desc">路是你的，燈是我能給的。每一步，都是你自己踩出來的。</div>
+      </div>
+    </div>
+    <div class="path-step reveal reveal-delay-3">
+      <div class="path-dot">04</div>
+      <div class="path-content">
+        <div class="path-title">從黑暗到光明</div>
+        <div class="path-desc">不是消除黑暗，而是在黑暗中讓你看見，有光一直都在你身上。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="hr"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name reveal">James</div>
+  <div class="footer-sub reveal reveal-delay-1">那盞讓你看見自己的燈</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animate() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animate);
+  })();
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
